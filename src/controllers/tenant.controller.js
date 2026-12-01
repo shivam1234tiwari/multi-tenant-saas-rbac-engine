@@ -37,4 +37,34 @@ const createTenant = async (req, res) => {
     }
 };
 
-module.exports = { createTenant };
+// All Tenants
+
+const getAllTenants = async (req, res) => {
+    try {
+        const result = await pool.query(
+            `SELECT id, company_name, slug, created_at
+             FROM tenants
+             ORDER BY created_at DESC`
+        );
+
+        return res.status(200).json({
+            success: true,
+            count: result.rowCount,
+            data: result.rows
+        });
+
+    } catch (error) {
+        console.error("Get Tenants Error:", error.message);
+
+        return res.status(500).json({
+            success: false,
+            message: "Failed to fetch tenants"
+        });
+    }
+};
+
+
+module.exports = {
+    createTenant,
+    getAllTenants
+};
