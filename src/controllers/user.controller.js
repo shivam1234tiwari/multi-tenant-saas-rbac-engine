@@ -155,4 +155,34 @@ const loginUser = async (req, res) => {
     }
 };
 
-module.exports = { registerUser , loginUser };
+
+const getTenantUsers = async (req, res) => {
+    try {
+        const tenantId = req.tenantId;
+
+        const result = await pool.query(
+            `SELECT id, tenant_id, name, email, created_at
+             FROM users
+             WHERE tenant_id = $1
+             ORDER BY created_at DESC`,
+            [tenantId]
+        );
+
+        return res.status(200).json({
+            success: true,
+            message: "Tenant users fetched successfully",
+            data: result.rows
+        });
+
+    } catch (error) {
+        console.error("Tenant Users Error:", error.message);
+
+        return res.status(500).json({
+            success: false,
+            message: "Internal server error"
+        });
+    }
+};
+
+
+module.exports = { registerUser , loginUser , getTenantUsers };

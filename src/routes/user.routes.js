@@ -1,10 +1,13 @@
 const express = require("express");
 const router = express.Router();
-const authenticateToken = require("../middleware/auth.middleware");
 const {
     registerUser,
-    loginUser
+    loginUser,
+    getTenantUsers
 } = require("../controllers/user.controller");
+
+const authenticateToken = require("../middleware/auth.middleware");
+const tenantMiddleware = require("../middleware/tenant.middleware");
 
 router.post("/register", registerUser);
 router.post("/login", loginUser);
@@ -15,5 +18,12 @@ router.get("/profile", authenticateToken, (req, res) => {
         user: req.user
     });
 });
+
+router.get(
+    "/tenant-users",
+    authenticateToken,
+    tenantMiddleware,
+    getTenantUsers
+);
 
 module.exports = router;
