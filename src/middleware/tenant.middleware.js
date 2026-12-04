@@ -1,7 +1,7 @@
 
-const tenantMiddleware = (req, res, next) => {
+const tenantIsolation = (req, res, next) => {
     try {
-        // Get tenant ID from verified JWT
+        // Get tenantId from verified JWT
         const tenantId = req.user?.tenantId;
 
         if (!tenantId) {
@@ -11,7 +11,7 @@ const tenantMiddleware = (req, res, next) => {
             });
         }
 
-        // Attach tenant ID to request
+        // Store verified tenant ID
         req.tenantId = tenantId;
 
         next();
@@ -19,9 +19,9 @@ const tenantMiddleware = (req, res, next) => {
     } catch (error) {
         return res.status(500).json({
             success: false,
-            message: "Tenant middleware error"
+            message: "Tenant isolation error"
         });
     }
 };
 
-module.exports = tenantMiddleware;
+module.exports = tenantIsolation;

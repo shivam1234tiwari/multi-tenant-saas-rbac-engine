@@ -1,5 +1,6 @@
 const express = require("express");
 const router = express.Router();
+const pool = require("../config/db");
 const {
     registerUser,
     loginUser,
@@ -7,7 +8,7 @@ const {
 } = require("../controllers/user.controller");
 
 const authenticateToken = require("../middleware/auth.middleware");
-const tenantMiddleware = require("../middleware/tenant.middleware");
+const tenantIsolation = require("../middleware/tenant.middleware");
 
 router.post("/register", registerUser);
 router.post("/login", loginUser);
@@ -22,8 +23,30 @@ router.get("/profile", authenticateToken, (req, res) => {
 router.get(
     "/tenant-users",
     authenticateToken,
-    tenantMiddleware,
-    getTenantUsers
+    tenantIsolation,
+    async (req, res) => {
+        try {
+            const result = await pool.query(
+                `SELECT id, tenant_id, name, email, created_at
+                 FROM users
+                 WHERE tenant_id = $1`,
+                [req.tenantId]
+            );
+
+            return res.status(200).json({
+                success: true,
+                data: result.rows
+            });
+
+        } catch (error) {
+            console.error(error);
+
+            return res.status(500).json({
+                success: false,
+                message: "Failed to fetch tenant users"
+            });
+        }
+    }
 );
 
 module.exports = router;
