@@ -9,6 +9,8 @@ const {
 
 const authenticateToken = require("../middleware/auth.middleware");
 const tenantIsolation = require("../middleware/tenant.middleware");
+const authorizeRoles = require("../middleware/role.middleware");
+
 
 router.post("/register", registerUser);
 router.post("/login", loginUser);
@@ -48,5 +50,24 @@ router.get(
         }
     }
 );
+
+router.get(
+    "/admin-dashboard",
+    authenticateToken,
+    tenantIsolation,
+    authorizeRoles("ADMIN"),
+    (req, res) => {
+        res.status(200).json({
+            success: true,
+            message: "Welcome Admin! You have full access.",
+            user: req.user
+        });
+    }
+);
+
+
+
+
+
 
 module.exports = router;
