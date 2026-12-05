@@ -66,7 +66,19 @@ router.get(
 );
 
 
-
+router.get(
+    "/manager-dashboard",
+    authenticateToken,
+    tenantIsolation,
+    authorizeRoles("ADMIN", "MANAGER"),
+    (req, res) => {
+        res.status(200).json({
+            success: true,
+            message: "Welcome! You have manager access.",
+            user: req.user
+        });
+    }
+);
 
 
 
