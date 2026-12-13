@@ -6,7 +6,8 @@ const pool = require("./config/db");
 const tenantRoutes = require("./routes/tenant.routes");
 const userRoutes = require("./routes/user.routes");
 const organizationRoutes = require("./routes/organization.routes");
-
+const redisClient = require("./config/redis");
+const redisRoutes = require("./routes/redis.routes");
 
 const app = express();
 
@@ -15,7 +16,7 @@ app.use(express.json());
 app.use("/api/tenants", tenantRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/organization", organizationRoutes);
-
+app.use("/api/redis", redisRoutes);
 
 app.get("/health", async (req, res) => {
     try {
@@ -37,6 +38,17 @@ app.get("/health", async (req, res) => {
 
 const PORT = process.env.PORT || 5000;
 
-app.listen(PORT, () => {
-    console.log(`Server running on port ${PORT}`);
-});
+const startServer = async () => {
+    try {
+        await redisClient.connect();
+
+        app.listen(PORT, () => {
+            console.log(`Server running on port ${PORT}`);
+        });
+    } catch (error) {
+        console.error("Server startup failed:", error);
+        process.exit(1);
+    }
+};
+
+startServer();
