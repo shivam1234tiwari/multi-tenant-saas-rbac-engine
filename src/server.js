@@ -8,6 +8,7 @@ const userRoutes = require("./routes/user.routes");
 const organizationRoutes = require("./routes/organization.routes");
 const redisClient = require("./config/redis");
 const redisRoutes = require("./routes/redis.routes");
+const idempotencyRoutes = require("./routes/idempotency.routes");
 
 const app = express();
 
@@ -17,6 +18,7 @@ app.use("/api/tenants", tenantRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/organization", organizationRoutes);
 app.use("/api/redis", redisRoutes);
+app.use("/api/idempotency", idempotencyRoutes);
 
 app.get("/health", async (req, res) => {
     try {
