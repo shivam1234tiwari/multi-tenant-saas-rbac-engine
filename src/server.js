@@ -1,4 +1,3 @@
-
 const express = require("express");
 require("dotenv").config();
 
@@ -9,16 +8,24 @@ const organizationRoutes = require("./routes/organization.routes");
 const redisClient = require("./config/redis");
 const redisRoutes = require("./routes/redis.routes");
 const idempotencyRoutes = require("./routes/idempotency.routes");
+const paymentRoutes = require("./routes/payment.routes");
 
 const app = express();
 
 app.use(express.json());
+app.use(
+    "/api/payments/webhook",
+    express.raw({ type: "application/json" })
+);
+app.use(express.static("public"));
 // Routes End Point
 app.use("/api/tenants", tenantRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/organization", organizationRoutes);
 app.use("/api/redis", redisRoutes);
 app.use("/api/idempotency", idempotencyRoutes);
+app.use("/api/payments", paymentRoutes);
+
 
 app.get("/health", async (req, res) => {
     try {

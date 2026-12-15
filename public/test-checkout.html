@@ -1,0 +1,108 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Razorpay Test Checkout</title>
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+</head>
+<body>
+    <h2>Multi-Tenant SaaS Payment</h2>
+    <p>Test Payment: ₹500</p>
+
+    <button id="payBtn">Pay ₹500</button>
+
+    <p id="result"></p>
+
+    <script>
+        const payBtn = document.getElementById("payBtn");
+        const result = document.getElementById("result");
+
+        payBtn.addEventListener("click", async () => {
+            try {
+                payBtn.disabled = true;
+                result.textContent = "Creating order...";
+
+                const token = prompt("Enter your JWT access token:");
+
+                if (!token) {
+                    result.textContent = "JWT token required";
+                    payBtn.disabled = false;
+                    return;
+                }
+
+                const response = await fetch(
+                    "http://localhost:5001/api/payments/create-order",
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "Authorization": `Bearer ${token}`
+                        },
+                        body: JSON.stringify({
+                            amount: 50000,
+                            currency: "INR"
+                        })
+                    }
+                );
+
+                const data = await response.json();
+
+                if (!response.ok || !data.success) {
+                    throw new Error(data.message || "Order creation failed");
+                }
+
+                const options = {
+                    key: data.key_id,
+                    amount: data.order.amount,
+                    currency: data.order.currency,
+                    name: "Multi-Tenant SaaS",
+                    description: "Test Payment",
+                    order_id: data.order.id,
+
+                    handler: async function (paymentResponse) {
+                        result.textContent = "Verifying payment...";
+
+                        const verifyResponse = await fetch(
+                            "http://localhost:5001/api/payments/verify",
+                            {
+                                method: "POST",
+                                headers: {
+                                    "Content-Type": "application/json",
+                                    "Authorization": `Bearer ${token}`
+                                },
+                                body: JSON.stringify(paymentResponse)
+                            }
+                        );
+
+                        const verifyData = await verifyResponse.json();
+
+                        result.textContent = verifyData.message ||
+                            "Payment verification completed";
+                    },
+
+                    theme: {
+                        color: "#3399cc"
+                    }
+                };
+
+                const checkout = new Razorpay(options);
+
+                checkout.on("payment.failed", function (response) {
+                    result.textContent =
+                        response.error.description || "Payment failed";
+                    payBtn.disabled = false;
+                });
+
+                checkout.open();
+                result.textContent = "Checkout opened";
+
+            } catch (error) {
+                result.textContent = error.message;
+                payBtn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>

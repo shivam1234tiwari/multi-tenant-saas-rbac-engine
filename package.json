@@ -24,7 +24,9 @@
     "jsonwebtoken": "^9.0.3",
     "pg": "^8.23.1",
     "rate-limit-redis": "^6.0.2",
-    "redis": "^6.4.0"
+    "razorpay": "^2.9.8",
+    "redis": "^6.4.0",
+    "stripe": "^23.3.0"
   },
   "devDependencies": {
     "jest": "^30.5.2",
