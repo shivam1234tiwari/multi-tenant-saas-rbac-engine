@@ -1,6 +1,7 @@
 const express = require("express");
 require("dotenv").config();
 
+
 const pool = require("./config/db");
 const tenantRoutes = require("./routes/tenant.routes");
 const userRoutes = require("./routes/user.routes");
@@ -9,6 +10,10 @@ const redisClient = require("./config/redis");
 const redisRoutes = require("./routes/redis.routes");
 const idempotencyRoutes = require("./routes/idempotency.routes");
 const paymentRoutes = require("./routes/payment.routes");
+const apiLimiter = require("./middleware/rateLimit.middleware");
+const helmet = require("helmet");
+const validateEnv = require("./config/validateEnv");
+validateEnv();
 
 const app = express();
 
@@ -18,6 +23,8 @@ app.use(
     express.raw({ type: "application/json" })
 );
 app.use(express.static("public"));
+app.use("/api", apiLimiter);
+app.use(helmet());
 // Routes End Point
 app.use("/api/tenants", tenantRoutes);
 app.use("/api/users", userRoutes);
